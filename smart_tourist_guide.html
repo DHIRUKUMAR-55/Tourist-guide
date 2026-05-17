@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Tourist Guide</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #e8c97a;
+      --dark: #0d1117;
+      --dark2: #161b22;
+      --dark3: #21262d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --danger: #f85149;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      background: rgba(13,17,23,0.92) !important;
+      backdrOp-filter: blur(16px);
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      padding: 14px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .navbar-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--gold) !important;
+      letter-spacing: 1px;
+    }
+    .navbar-brand i { margin-right: 8px; }
+    .nav-link {
+      color: var(--text-muted) !important;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: color 0.2s;
+      padding: 6px 16px !important;
+    }
+    .nav-link:hover, .nav-link.active { color: var(--gold) !important; }
+    .btn-wishlist {
+      background: transparent;
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      border-radius: 6px;
+      padding: 5px 16px;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .btn-wishlist:hover { background: var(--gold); color: var(--dark); }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 88vh;
+      background:
+        linear-gradient(180deg, rgba(13,17,23,0.55) 0%, rgba(13,17,23,0.9) 100%),
+        url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1600&q=80') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 40%, rgba(201,168,76,0.08) 0%, transparent 60%);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 5px 16px;
+      border-radius: 100px;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fff;
+    }
+    .hero h1 span { color: var(--gold); }
+    .hero p {
+      color: rgba(230,237,243,0.75);
+      font-size: 1.1rem;
+      max-width: 520px;
+      margin: 20px 0 36px;
+      line-height: 1.7;
+    }
+    .btn-explore {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: var(--dark);
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 36px;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 20px rgba(201,168,76,0.3);
+    }
+    .btn-explore:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.45); }
+    .btn-outline-light-custom {
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      color: #fff;
+      font-weight: 500;
+      border-radius: 8px;
+      padding: 14px 36px;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+    .btn-outline-light-custom:hover { border-color: #fff; background: rgba(255,255,255,0.06); }
+
+    .hero-stats {
+      display: flex;
+      gap: 48px;
+      margin-top: 56px;
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+
+    /* ===== SEARCH BAR ===== */
+    .search-section {
+      background: var(--dark2);
+      border-top: 1px solid rgba(201,168,76,0.1);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      padding: 28px 0;
+    }
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: var(--dark3);
+      border: 1.5px solid rgba(201,168,76,0.25);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .search-bar:focus-within { border-color: var(--gold); }
+    .search-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .search-bar input::placeholder { color: var(--text-muted); }
+    .search-bar select {
+      background: rgba(201,168,76,0.08);
+      border: none;
+      border-left: 1px solid rgba(201,168,76,0.2);
+      outline: none;
+      color: var(--text);
+      padding: 14px 16px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .search-bar select option { background: var(--dark3); }
+    .search-bar button {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border: none;
+      color: var(--dark);
+      padding: 14px 28px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .search-bar button:hover { opacity: 0.88; }
+
+    /* ===== SECTIONS ===== */
+    section { padding: 72px 0; }
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 480px;
+    }
+
+    /* ===== CATEGORY PILLS ===== */
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--dark3);
+      border: 1.5px solid rgba(255,255,255,0.07);
+      color: var(--text-muted);
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .category-pill:hover, .category-pill.active {
+      background: rgba(201,168,76,0.1);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .category-pill i { font-size: 0.95rem; }
+
+    /* ===== DESTINATION CARDS ===== */
+    .dest-card {
+      background: var(--dark2);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      cursor: pointer;
+    }
+    .dest-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      border-color: rgba(201,168,76,0.3);
+    }
+    .dest-card-img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+    .dest-img-wrap { position: relative; }
+    .dest-badge {
+      position: absolute;
+      top: 14px; left: 14px;
+      background: rgba(13,17,23,0.8);
+      backdrOp-filter: blur(8px);
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 100px;
+    }
+    .dest-wish {
+      position: absolute;
+      top: 14px; right: 14px;
+      width: 34px; height: 34px;
+      background: rgba(13,17,23,0.75);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    .dest-wish:hover, .dest-wish.active { color: var(--danger); border-color: var(--danger); background: rgba(248,81,73,0.12); }
+    .dest-card-body { padding: 20px; }
+    .dest-card-body h5 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .dest-location {
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      margin-bottom: 12px;
+    }
+    .dest-location i { color: var(--gold); margin-right: 4px; }
+    .dest-desc {
+      color: rgba(230,237,243,0.65);
+      font-size: 0.88rem;
+      line-height: 1.65;
+      margin-bottom: 16px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .dest-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .dest-rating { color: var(--gold); font-size: 0.83rem; font-weight: 600; }
+    .dest-rating i { margin-right: 3px; }
+    .btn-visit {
+      background: transparent;
+      border: 1px solid rgba(201,168,76,0.35);
+      color: var(--gold);
+      border-radius: 6px;
+      padding: 5px 16px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn-visit:hover { background: var(--gold); color: var(--dark); }
+
+    /* ===== FEATURES ===== */
+    .features-section { background: var(--dark2); }
+    .feature-card {
+      background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 32px 28px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .feature-card:hover { border-color: rgba(201,168,76,0.3); transform: translateY(-4px); }
+    .feature-icon {
+      width: 54px; height: 54px;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+    .feature-card h5 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .feature-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.65; }
+
+    /* ===== WEATHER WIDGET ===== */
+    .weather-widget {
+      background: linear-gradient(135deg, var(--dark3), rgba(201,168,76,0.05));
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 16px;
+      padding: 32px;
+    }
+    .weather-temp {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      color: var(--gold);
+      font-weight: 700;
+      line-height: 1;
+    }
+    .weather-icon { font-size: 3rem; margin-bottom: 8px; }
+
+    /* ===== WISHLIST MODAL ===== */
+    .modal-content {
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 16px;
+      color: var(--text);
+    }
+    .modal-header { border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .modal-footer { border-top: 1px solid rgba(255,255,255,0.07); }
+    .modal-title { font-family: 'Playfair Display', serif; color: var(--gold); }
+    .btn-close { filter: invert(1); opacity: 0.6; }
+    .wish-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      background: var(--dark3);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .wish-item img { width: 60px; height: 50px; object-fit: cover; border-radius: 8px; }
+    .wish-item-name { font-weight: 600; font-size: 0.95rem; }
+    .wish-item-loc { font-size: 0.8rem; color: var(--text-muted); }
+    .btn-remove-wish {
+      margin-left: auto;
+      background: transparent;
+      border: 1px solid rgba(248,81,73,0.3);
+      color: var(--danger);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-remove-wish:hover { background: rgba(248,81,73,0.12); }
+
+    /* ===== CONTACT ===== */
+    .contact-section { background: var(--dark2); }
+    .contact-form-card {
+      background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 40px;
+    }
+    .form-label { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 6px; }
+    .form-control, .form-select {
+      background: var(--dark2) !important;
+      border: 1.5px solid rgba(255,255,255,0.1) !important;
+      border-radius: 8px !important;
+      color: var(--text) !important;
+      font-family: 'DM Sans', sans-serif;
+      padding: 12px 16px;
+      transition: border-color 0.2s !important;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--gold) !important;
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.1) !important;
+    }
+    .form-control::placeholder { color: var(--text-muted) !important; }
+    .btn-send {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border: none;
+      color: var(--dark);
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 13px 32px;
+      font-size: 1rem;
+      width: 100%;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .btn-send:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .emergency-card {
+      background: linear-gradient(135deg, rgba(248,81,73,0.08), rgba(248,81,73,0.03));
+      border: 1px solid rgba(248,81,73,0.2);
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .emergency-card h5 { color: var(--danger); font-family: 'Playfair Display', serif; margin-bottom: 16px; }
+    .emergency-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.9rem;
+    }
+    .emergency-item:last-child { border-bottom: none; }
+    .emergency-item i { color: var(--danger); width: 18px; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #090d13;
+      border-top: 1px solid rgba(201,168,76,0.15);
+      padding: 40px 0 24px;
+    }
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--gold);
+    }
+    .footer-desc { color: var(--text-muted); font-size: 0.88rem; margin: 10px 0 20px; line-height: 1.6; }
+    .footer-links h6 { color: var(--text-muted); font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+    .footer-links a { display: block; color: rgba(230,237,243,0.6); font-size: 0.88rem; text-decoration: none; margin-bottom: 8px; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.05);
+      margin-top: 32px;
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-bottom p { color: var(--text-muted); font-size: 0.82rem; margin: 0; }
+
+    /* ===== PROFILE ===== */
+    .profile-card {
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 20px;
+      padding: 36px;
+      text-align: center;
+    }
+    .profile-avatar {
+      width: 90px; height: 90px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      color: var(--dark);
+      margin: 0 auto 18px;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+    }
+    .profile-name { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: #fff; }
+    .profile-roll { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+    .profile-badges { display: flex; justify-content: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .profile-badge {
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.25);
+      color: var(--gold);
+      font-size: 0.78rem;
+      padding: 4px 14px;
+      border-radius: 100px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ===== ALERT SUCCESS ===== */
+    .alert-success-custom {
+      background: rgba(56,139,61,0.12);
+      border: 1px solid rgba(56,139,61,0.3);
+      color: #7ee787;
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 0.9rem;
+      display: none;
+      margin-top: 16px;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.6s ease both; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.22s; }
+    .delay-3 { animation-delay: 0.34s; }
+    .delay-4 { animation-delay: 0.46s; }
+
+    /* ===== TOAST ===== */
+    #toast-container {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      z-index: 9999;
+    }
+    .toast-msg {
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--text);
+      padding: 14px 22px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      animation: fadeUp 0.35s ease both;
+    }
+
+    /* ===== SCROLL ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.25); border-radius: 3px; }
+
+    /* ===== TECH STACK ===== */
+    .tech-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      margin: 6px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .tech-badge:hover { border-color: var(--gold); color: var(--gold); }
+    .tech-badge i { font-size: 1.1rem; }
+
+    @media (max-width: 768px) {
+      .hero-stats { gap: 28px; }
+      .hero { min-height: 70vh; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#">
+      <i class="fa-solid fa-compass-drafting"></i> Smart Tourist Guide
+    </a>
+    <buttons class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
+      <span class="navbar-toggler-icon" style="filter:invert(1);"></span>
+    </buttons>
+    <div class="collapse navbar-collapse" id="navmenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-1 mt-3 mt-lg-0">
+        <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#destinations">Destinations</a></li>
+        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        <li class="nav-item ms-lg-2">
+          <button class="btn-wishlist" data-bs-toggle="modal" data-bs-target="#wishlistModal">
+            <i class="fa-regular fa-heart me-1"></i> Wishlist <span id="wish-count" class="ms-1 badge" style="background:var(--gold);color:var(--dark);border-radius:100px;font-size:0.72rem;">0</span>
+          </button>
+        </li>
+        <li class="nav-item ms-lg-2">
+          <button class="btn-wishlist" data-bs-toggle="modal" data-bs-target="#profileModal">
+            <i class="fa-regular fa-circle-user me-1"></i> Profile
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="fade-up">
+          <div class="hero-tag"><i class="fa-solid fa-location-dot me-1"></i> Explore the World</div>
+        </div>
+        <div class="fade-up delay-1">
+          <h1>Discover <span>Extraordinary</span> Destinations</h1>
+        </div>
+        <div class="fade-up delay-2">
+          <p>Your smart, interactive travel companion — powered by Django & Bootstrap. Explore tourist spots, plan routes, check weather, and build your dream journey.</p>
+        </div>
+        <div class="fade-up delay-3 d-flex gap-3 flex-wrap">
+          <a href="#destinations" class="btn-explore"><i class="fa-solid fa-map me-2"></i>Explore Now</a>
+          <a href="#features" class="btn-outline-light-custom">How It Works</a>
+        </div>
+        <div class="hero-stats fade-up delay-4">
+          <div>
+            <div class="stat-num">200+</div>
+            <div class="stat-label">Destinations</div>
+          </div>
+          <div>
+            <div class="stat-num">50k+</div>
+            <div class="stat-label">Travelers</div>
+          </div>
+          <div>
+            <div class="stat-num">4.9★</div>
+            <div class="stat-label">Rating</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="search-bar">
+          <i class="fa-solid fa-magnifying-glass ms-3" style="color:var(--text-muted);"></i>
+          <input type="text" id="searchInput" placeholder="Search destinations, cities, landmarks..." oninput="filterDestinations()"/>
+          <select id="categoryFilter" onchange="filterDestinations()">
+            <option value="">All Categories</option>
+            <option value="beach">Beach</option>
+            <option value="mountain">Mountain</option>
+            <option value="heritage">Heritage</option>
+            <option value="wildlife">Wildlife</option>
+            <option value="city">City</option>
+          </select>
+          <button onclick="filterDestinations()"><i class="fa-solid fa-search me-1"></i> Search</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DESTINATIONS -->
+<section id="destinations">
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col-md-7">
+        <div class="section-label">Explore</div>
+        <h2 class="section-title">Top Tourist Destinations</h2>
+        <p class="section-sub">Handpicked spots with detailed guides, highlights, and travel tips.</p>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="mb-4 d-flex flex-wrap gap-2">
+      <a href="#" class="category-pill active" onclick="setPill(this,'')"><i class="fa-solid fa-globe"></i> All</a>
+      <a href="#" class="category-pill" onclick="setPill(this,'beach')"><i class="fa-solid fa-umbrella-beach"></i> Beach</a>
+      <a href="#" class="category-pill" onclick="setPill(this,'mountain')"><i class="fa-solid fa-mountain"></i> Mountain</a>
+      <a href="#" class="category-pill" onclick="setPill(this,'heritage')"><i class="fa-solid fa-landmark"></i> Heritage</a>
+      <a href="#" class="category-pill" onclick="setPill(this,'wildlife')"><i class="fa-solid fa-paw"></i> Wildlife</a>
+      <a href="#" class="category-pill" onclick="setPill(this,'city')"><i class="fa-solid fa-city"></i> City</a>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="row g-4" id="destinationsGrid">
+      <!-- Cards rendered by JS -->
+    </div>
+    <div id="noResults" class="text-center py-5" style="display:none;">
+      <i class="fa-solid fa-magnifying-glass" style="font-size:2rem;color:var(--text-muted);"></i>
+      <p class="mt-3" style="color:var(--text-muted);">No destinations found. Try a different search.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="features-section">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-md-6">
+        <div class="section-label">Why Us</div>
+        <h2 class="section-title">Everything You Need to Travel Smart</h2>
+        <p class="section-sub">Built with Django, Bootstrap, HTML & CSS for a seamless experience.</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+          <h5>Interactive Destination Map</h5>
+          <p>Browse categorized tourist spots with rich descriptions, photos, and location highlights — all in one place.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+          <h5>Real-Time Weather</h5>
+          <p>Weather API integration provides live temperature, conditions, and forecasts for every destination you explore.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+          <h5>Smart Search & Filter</h5>
+          <p>Quickly find destinations by name, category, or region. Django's backend delivers fast, accurate results.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-heart"></i></div>
+          <h5>Personal Wishlist</h5>
+          <p>Save your favorite destinations to a personal wishlist. Manage and organize your travel plans with ease.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-route"></i></div>
+          <h5>Route Planning</h5>
+          <p>Get smart route suggestions and accommodation options to optimize your travel itinerary end-to-end.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <h5>Secure & Scalable</h5>
+          <p>Django's robust backend ensures secure user authentication, form handling, and data management at scale.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="mt-5 pt-3">
+      <p class="section-label mb-3">Technology Stack</p>
+      <div>
+        <span class="tech-badge"><i class="fa-brands fa-python" style="color:#3572A5;"></i> Python</span>
+        <span class="tech-badge"><i class="fa-solid fa-layer-group" style="color:#092E20;"></i> Django</span>
+        <span class="tech-badge"><i class="fa-brands fa-html5" style="color:#E34F26;"></i> HTML5</span>
+        <span class="tech-badge"><i class="fa-brands fa-css3-alt" style="color:#1572B6;"></i> CSS3</span>
+        <span class="tech-badge"><i class="fa-brands fa-bootstrap" style="color:#7952B3;"></i> Bootstrap 5</span>
+        <span class="tech-badge"><i class="fa-solid fa-cloud" style="color:#58a6ff;"></i> Weather API</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WEATHER + OVERVIEW -->
+<section>
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <div class="section-label">Live Data</div>
+        <h2 class="section-title">Current Weather</h2>
+        <p class="section-sub mb-4">Stay prepared — real-time weather for top destinations via Weather API.</p>
+        <div class="weather-widget">
+          <div class="weather-icon">⛅</div>
+          <div class="weather-temp" id="weather-temp">28°C</div>
+          <div style="color:var(--text-muted);margin:6px 0 2px;font-size:0.9rem;" id="weather-desc">Partly Cloudy</div>
+          <div style="font-weight:600;font-size:1rem;margin-bottom:18px;" id="weather-city">Amritsar, Punjab</div>
+          <div class="d-flex gap-3 flex-wrap" style="font-size:0.83rem;color:var(--text-muted);">
+            <span><i class="fa-solid fa-droplet" style="color:var(--accent);"></i> 65% Humidity</span>
+            <span><i class="fa-solid fa-wind" style="color:var(--accent);"></i> 12 km/h</span>
+            <span><i class="fa-solid fa-eye" style="color:var(--accent);"></i> 10 km Visibility</span>
+          </div>
+          <div class="mt-3 pt-3" style="border-top:1px solid rgba(255,255,255,0.07);">
+            <small style="color:var(--text-muted);">Select a destination to see local weather</small>
+            <div class="mt-2 d-flex gap-2 flex-wrap">
+              <button class="category-pill py-1 px-3" onclick="setWeather('Amritsar, Punjab','28°C','⛅','Partly Cloudy')">Amritsar</button>
+              <button class="category-pill py-1 px-3" onclick="setWeather('Goa, India','32°C','☀️','Sunny & Humid')">Goa</button>
+              <button class="category-pill py-1 px-3" onclick="setWeather('Manali, HP','9°C','🌨️','Light Snowfall')">Manali</button>
+              <button class="category-pill py-1 px-3" onclick="setWeather('Kerala, India','30°C','🌦️','Monsoon Showers')">Kerala</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="section-label ms-lg-4">About the Project</div>
+        <h2 class="section-title ms-lg-4">Smart Tourist Guide Overview</h2>
+        <div class="row g-3 ms-lg-2 mt-1">
+          <div class="col-sm-6">
+            <div class="feature-card">
+              <div class="feature-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+              <h5>Mini Project — B.Tech Sem 6</h5>
+              <p>Submitted to Dept. of Computer Science, Guru Kashi University, Punjab.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="feature-card">
+              <div class="feature-icon"><i class="fa-solid fa-user-pen"></i></div>
+              <h5>Developed By</h5>
+              <p>Dhiru Kumar — Roll No. 123309180054. A practical demonstration of full-stack web development.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="feature-card">
+              <div class="feature-icon"><i class="fa-solid fa-bullseye"></i></div>
+              <h5>Project Aim</h5>
+              <p>Build an interactive web app simplifying access to tourism information using modern web technologies.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="feature-card">
+              <div class="feature-icon"><i class="fa-solid fa-diagram-project"></i></div>
+              <h5>Methodology</h5>
+              <p>Requirement analysis → UI design → Django implementation → API integration → Testing & Refinement.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-md-6">
+        <div class="section-label">Get In Touch</div>
+        <h2 class="section-title">Contact Us</h2>
+        <p class="section-sub">Have questions or feedback? Reach out — we respond within 24 hours.</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="contact-form-card">
+          <h5 style="font-family:'Playfair Display',serif;color:#fff;margin-bottom:24px;">Send a Message</h5>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" placeholder="Your name" id="c-name"/>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" placeholder="your@email.com" id="c-email"/>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Subject</label>
+              <select class="form-select" id="c-subject">
+                <option value="">Select a subject</option>
+                <option>General Inquiry</option>
+                <option>Destination Suggestion</option>
+                <option>Technical Issue</option>
+                <option>Feedback</option>
+                <option>Partnership</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Message</label>
+              <textarea class="form-control" rows="5" placeholder="Write your message here..." id="c-msg"></textarea>
+            </div>
+            <div class="col-12">
+              <button class="btn-send" onclick="submitContact()">
+                <i class="fa-solid fa-paper-plane me-2"></i> Send Message
+              </button>
+              <div class="alert-success-custom" id="contact-success">
+                <i class="fa-solid fa-circle-check me-2"></i> Message sent successfully! We'll get back to you soon.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="emergency-card">
+          <h5><i class="fa-solid fa-triangle-exclamation me-2"></i>Emergency Services</h5>
+          <div class="emergency-item"><i class="fa-solid fa-shield"></i><div><div style="font-weight:600;">Police</div><div style="color:var(--text-muted);font-size:0.82rem;">100 (India Emergency)</div></div></div>
+          <div class="emergency-item"><i class="fa-solid fa-truck-medical"></i><div><div style="font-weight:600;">Ambulance</div><div style="color:var(--text-muted);font-size:0.82rem;">108 (Medical Emergency)</div></div></div>
+          <div class="emergency-item"><i class="fa-solid fa-fire-extinguisher"></i><div><div style="font-weight:600;">Fire Brigade</div><div style="color:var(--text-muted);font-size:0.82rem;">101 (Fire Services)</div></div></div>
+          <div class="emergency-item"><i class="fa-solid fa-headset"></i><div><div style="font-weight:600;">Tourist Helpline</div><div style="color:var(--text-muted);font-size:0.82rem;">1800-111-363 (Toll Free)</div></div></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-location-dot"></i></div>
+          <h5>Our Location</h5>
+          <p>Department of Computer Science<br>Guru Kashi University, Talwandi Sabo<br>Bathinda, Punjab — 151302</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="footer-brand"><i class="fa-solid fa-compass-drafting me-2"></i>Smart Tourist Guide</div>
+        <p class="footer-desc">An interactive web application for exploring tourist destinations. Built with Django, Bootstrap, HTML & CSS as a B.Tech mini project at Guru Kashi University.</p>
+        <div class="d-flex gap-3">
+          <a href="#" style="color:var(--text-muted);font-size:1.1rem;transition:color 0.2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text-muted)'"><i class="fa-brands fa-github"></i></a>
+          <a href="#" style="color:var(--text-muted);font-size:1.1rem;transition:color 0.2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text-muted)'"><i class="fa-brands fa-linkedin"></i></a>
+          <a href="#" style="color:var(--text-muted);font-size:1.1rem;transition:color 0.2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text-muted)'"><i class="fa-brands fa-twitter"></i></a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2 offset-lg-1 footer-links">
+        <h6>Explore</h6>
+        <a href="#home">Home</a>
+        <a href="#destinations">Destinations</a>
+        <a href="#features">Features</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="col-6 col-lg-2 footer-links">
+        <h6>Categories</h6>
+        <a href="#">Beach</a>
+        <a href="#">Mountain</a>
+        <a href="#">Heritage</a>
+        <a href="#">Wildlife</a>
+        <a href="#">City Guides</a>
+      </div>
+      <div class="col-6 col-lg-2 footer-links">
+        <h6>Project</h6>
+        <a href="#">Abstract</a>
+        <a href="#">Methodology</a>
+        <a href="#">Tech Stack</a>
+        <a href="#">References</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Smart Tourist Guide &mdash; Dhiru Kumar | Roll No. 123309180054</p>
+      <p>Guru Kashi University, Punjab &mdash; B.Tech CS Sem 6</p>
+    </div>
+  </div>
+</footer>
+
+<!-- WISHLIST MODAL -->
+<div class="modal fade" id="wishlistModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa-solid fa-heart me-2"></i>My Wishlist</h5>
+        <buttons type="button" class="btn-close" data-bs-dismiss="modal"></buttons>
+      </div>
+      <div class="modal-body" id="wishlist-body">
+        <p style="color:var(--text-muted);text-align:center;padding:20px 0;">No destinations saved yet. Click ♡ on any card to add!</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" style="background:rgba(248,81,73,0.1);color:var(--danger);border:1px solid rgba(248,81,73,0.25);border-radius:6px;" onclick="clearWishlist()">Clear All</button>
+        <button class="btn btn-sm" style="background:var(--gold);color:var(--dark);font-weight:700;border-radius:6px;border:none;" data-bs-dismiss="modal">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DESTINATION DETAILS MODAL -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="details-title"><i class="fa-solid fa-map-marker-alt me-2"></i>Destination Details</h5>
+        <buttons type="button" class="btn-close" data-bs-dismiss="modal"></buttons>
+      </div>
+      <div class="modal-body" id="details-body">
+        <!-- Details will be populated here -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" style="background:var(--gold);color:var(--dark);font-weight:700;border-radius:6px;border:none;" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal fade" id="profileModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa-solid fa-user me-2"></i>Profile</h5>
+        <buttons type="button" class="btn-close" data-bs-dismiss="modal"></buttons>
+      </div>
+      <div class="modal-body p-4">
+        <div class="profile-card">
+          <div class="profile-avatar" id="profile-avatar">NA</div>
+          <div class="profile-name" id="profile-display-name">Not Registered</div>
+          <div class="profile-roll" id="profile-email-display">No email registered</div>
+        </div>
+        <div class="mt-4">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" id="profile-name-edit" placeholder="Enter your full name"/>
+          <label class="form-label mt-3">Email</label>
+          <input type="email" class="form-control" id="profile-email-edit" placeholder="dhiru@example.com"/>
+          <label class="form-label mt-3">Phone</label>
+          <input type="tel" class="form-control" id="profile-phone-edit" placeholder="Enter your phone"/>
+          <button class="btn-send mt-3" onclick="saveProfile()"><i class="fa-solid fa-floppy-disk me-2"></i>Save Profile</button>
+          <div class="alert-success-custom" id="profile-success" style="display:none;">
+            <i class="fa-solid fa-circle-check me-2"></i> Profile updated successfully!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+  // ===== DATA =====
+  const destinations = [
+    {
+      id: 1,
+      name: "Golden Temple",
+      location: "Amritsar, Punjab",
+      category: "heritage",
+      rating: "4.9",
+      reviews: "12.4k",
+      badge: "Heritage",
+      desc: "The holiest Sikh shrine, known for its stunning golden architecture, sacred pool, and free langar for all visitors. A profound spiritual experience.",
+      img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=500&q=80",
+      highlights: ["Golden architecture", "Amrit Sarovar", "Free langar", "Night view"]
+    },
+    {
+      id: 2,
+      name: "Goa Beaches",
+      location: "Goa, India",
+      category: "beach",
+      rating: "4.8",
+      reviews: "28.1k",
+      badge: "Beach",
+      desc: "India's beach paradise with pristine white sands, vibrant nightlife, Portuguese colonial heritage, and world-class water sports and seafood.",
+      img: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=500&q=80",
+      highlights: ["White sand beaches", "Water sports", "Seafood", "Nightlife"]
+    },
+    {
+      id: 3,
+      name: "Rohtang Pass",
+      location: "Manali,Himachal Pradesh",
+      category: "mountain",
+      rating: "4.7",
+      reviews: "8.9k",
+      badge: "Mountain",
+      desc: "A high-altitude mountain pass in the Himalayas offering breathtaking snow-capped views, skiing, and the gateway to Lahaul-Spiti valley.",
+      img: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&q=80",
+      highlights: ["Snow activities", "Scenic views", "Trekking", "Photography"]
+    },
+    {
+      id: 4,
+      name: "Kerala Backwaters",
+      location: "Alleppey, Kerala",
+      category: "wildlife",
+      rating: "4.9",
+      reviews: "15.6k",
+      badge: "Wildlife",
+      desc: "A network of picturesque lagoons, lakes, and canals. Experience houseboat stays, lush greenery, and the serene natural beauty of God's Own Country.",
+      img: "https://images.unsplash.com/photo-1601689867869-e18e0d4dc076?w=500&q=80",
+      highlights: ["Houseboat stay", "Bird watching", "Village life", "Kayaking"]
+    },
+    {
+      id: 5,
+      name: "Taj Mahal",
+      location: "Agra, Uttar Pradesh",
+      category: "heritage",
+      rating: "5.0",
+      reviews: "45.2k",
+      badge: "Heritage",
+      desc: "The iconic symbol of eternal love — a UNESCO World Heritage Site and one of the Seven Wonders of the World, built by Emperor Shah Jahan.",
+      img: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=500&q=80",
+      highlights: ["UNESCO Site", "Mughal architecture", "Sunrise view", "Gardens"]
+    },
+    {
+      id: 6,
+      name: "Mumbai City",
+      location: "Mumbai, Maharashtra",
+      category: "city",
+      rating: "4.6",
+      reviews: "31.7k",
+      badge: "City",
+      desc: "India's financial capital and entertainment hub — home to Bollywood, Marine Drive, historic Gateway of India, and incredible street food culture.",
+      img: "https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=500&q=80",
+      highlights: ["Marine Drive", "Gateway of India", "Bollywood", "Street food"]
+    },
+    {
+      id: 7,
+      name: "Andaman Islands",
+      location: "Port Blair, Andaman",
+      category: "beach",
+      rating: "4.8",
+      reviews: "9.3k",
+      badge: "Beach",
+      desc: "Crystal-clear turquoise waters, untouched coral reefs, and pristine beaches make Andaman one of India's most coveted island getaways.",
+      img: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=500&q=80",
+      highlights: ["Scuba diving", "Snorkeling", "Radhanagar Beach", "Cellular Jail"]
+    },
+    {
+      id: 8,
+      name: "Jim Corbett Park",
+      location: "Uttarakhand, India",
+      category: "wildlife",
+      rating: "4.7",
+      reviews: "7.1k",
+      badge: "Wildlife",
+      desc: "India's oldest national park, home to Bengal tigers, elephants, and diverse flora. The ultimate destination for wildlife enthusiasts and nature lovers.",
+      img: "https://images.unsplash.com/photo-1549366021-9f761d450615?w=500&q=80",
+      highlights: ["Tiger safari", "Bird watching", "Jungle stay", "Photography"]
+    },
+    {
+      id: 9,
+      name: "Jaipur — Pink City",
+      location: "Jaipur, Rajasthan",
+      category: "heritage",
+      rating: "4.8",
+      reviews: "22.5k",
+      badge: "Heritage",
+      desc: "The Pink City of India adorned with majestic forts, ornate palaces, and vibrant bazaars. Amber Fort and Hawa Mahal are must-visit icons.",
+      img: "https://images.unsplash.com/photo-1477587458883-47145ed94245?w=500&q=80",
+      highlights: ["Amber Fort", "Hawa Mahal", "Local bazaars", "Rajasthani cuisine"]
+    },
+  ];
+
+  let wishlist = [];
+  let activeCategory = '';
+
+  // ===== RENDER CARDS =====
+  function renderCards(data) {
+    const grid = document.getElementById('destinationsGrid');
+    const noRes = document.getElementById('noResults');
+    if (!data.length) { grid.innerHTML = ''; noRes.style.display = 'block'; return; }
+    noRes.style.display = 'none';
+    grid.innerHTML = data.map((d, i) => `
+      <div class="col-md-6 col-lg-4 fade-up" style="animation-delay:${i * 0.07}s">
+        <div class="dest-card">
+          <div class="dest-img-wrap">
+            <img src="${d.img}" class="dest-card-img" alt="${d.name}" loading="lazy"/>
+            <span class="dest-badge">${d.badge}</span>
+            <span class="dest-wish ${wishlist.find(w=>w.id===d.id) ? 'active' : ''}" onclick="toggleWish(${d.id})" id="wish-btn-${d.id}">
+              <i class="fa-${wishlist.find(w=>w.id===d.id) ? 'solid' : 'regular'} fa-heart"></i>
+            </span>
+          </div>
+          <div class="dest-card-body">
+            <h5>${d.name}</h5>
+            <div class="dest-location"><i class="fa-solid fa-location-dot"></i>${d.location}</div>
+            <p class="dest-desc">${d.desc}</p>
+            <div class="dest-meta">
+              <div class="dest-rating"><i class="fa-solid fa-star"></i>${d.rating} <span style="color:var(--text-muted);font-weight:400;">(${d.reviews} reviews)</span></div>
+              <a href="#" class="btn-visit" onclick="showDetails(${d.id})">View Details</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterDestinations() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const cat = document.getElementById('categoryFilter').value || activeCategory;
+    const filtered = destinations.filter(d =>
+      (!q || d.name.toLowerCase().includes(q) || d.location.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q)) &&
+      (!cat || d.category === cat)
+    );
+    renderCards(filtered);
+  }
+
+  function setPill(el, cat) {
+    document.querySelectorAll('.category-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    activeCategory = cat;
+    document.getElementById('categoryFilter').value = cat;
+    filterDestinations();
+    return false;
+  }
+
+  // ===== WISHLIST =====
+  function toggleWish(id) {
+    const dest = destinations.find(d => d.id === id);
+    const idx = wishlist.findIndex(w => w.id === id);
+    if (idx > -1) {
+      wishlist.splice(idx, 1);
+      showToast(`Removed "${dest.name}" from wishlist`);
+    } else {
+      wishlist.push(dest);
+      showToast(`Added "${dest.name}" to wishlist ❤️`);
+    }
+    document.getElementById('wish-count').textContent = wishlist.length;
+    renderCards(getFiltered());
+    renderWishlist();
+  }
+
+  function getFiltered() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const cat = activeCategory;
+    return destinations.filter(d =>
+      (!q || d.name.toLowerCase().includes(q) || d.location.toLowerCase().includes(q)) &&
+      (!cat || d.category === cat)
+    );
+  }
+
+  function renderWishlist() {
+    const body = document.getElementById('wishlist-body');
+    if (!wishlist.length) {
+      body.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:20px 0;">No destinations saved yet. Click ♡ on any card to add!</p>';
+      return;
+    }
+    body.innerHTML = wishlist.map(d => `
+      <div class="wish-item">
+        <img src="${d.img}" alt="${d.name}"/>
+        <div>
+          <div class="wish-item-name">${d.name}</div>
+          <div class="wish-item-loc"><i class="fa-solid fa-location-dot" style="color:var(--gold);margin-right:4px;"></i>${d.location}</div>
+          <div style="color:var(--gold);font-size:0.8rem;"><i class="fa-solid fa-star"></i> ${d.rating}</div>
+        </div>
+        <button class="btn-remove-wish" onclick="toggleWish(${d.id})">Remove</button>
+      </div>
+    `).join('');
+  }
+
+  function clearWishlist() {
+    wishlist = [];
+    document.getElementById('wish-count').textContent = 0;
+    renderWishlist();
+    renderCards(getFiltered());
+    showToast('Wishlist cleared');
+  }
+
+  // ===== WEATHER =====
+  function setWeather(city, temp, icon, desc) {
+    document.getElementById('weather-city').textContent = city;
+    document.getElementById('weather-temp').textContent = temp;
+    document.getElementById('weather-desc').textContent = desc;
+    document.querySelector('.weather-icon').textContent = icon;
+  }
+
+  // ===== CONTACT =====
+  function submitContact() {
+    const name = document.getElementById('c-name').value.trim();
+    const email = document.getElementById('c-email').value.trim();
+    const msg = document.getElementById('c-msg').value.trim();
+    if (!name || !email || !msg) { showToast('Please fill all required fields'); return; }
+    const s = document.getElementById('contact-success');
+    s.style.display = 'block';
+    document.getElementById('c-name').value = '';
+    document.getElementById('c-email').value = '';
+    document.getElementById('c-msg').value = '';
+    setTimeout(() => s.style.display = 'none', 4000);
+  }
+
+  // ===== PROFILE =====
+  function loadUserProfile() {
+    const userProfile = JSON.parse(localStorage.getItem('userProfile')) || {};
+    const avatar = document.getElementById('profile-avatar');
+    const displayName = document.getElementById('profile-display-name');
+    const emailDisplay = document.getElementById('profile-email-display');
+    const nameEdit = document.getElementById('profile-name-edit');
+    const emailEdit = document.getElementById('profile-email-edit');
+    const phoneEdit = document.getElementById('profile-phone-edit');
+
+    if (avatar) {
+      avatar.textContent = userProfile.fullName ? userProfile.fullName.charAt(0).toUpperCase() : 'NA';
+    }
+    if (displayName) {
+      displayName.textContent = userProfile.fullName || 'Not Registered';
+    }
+    if (emailDisplay) {
+      emailDisplay.textContent = userProfile.email || 'No email registered';
+    }
+    if (nameEdit) {
+      nameEdit.value = userProfile.fullName || '';
+    }
+    if (emailEdit) {
+      emailEdit.value = userProfile.email || '';
+    }
+    if (phoneEdit) {
+      phoneEdit.value = userProfile.phone || '';
+    }
+  }
+
+  function saveProfile() {
+    const fullName = document.getElementById('profile-name-edit').value.trim();
+    const email = document.getElementById('profile-email-edit').value.trim();
+    const phone = document.getElementById('profile-phone-edit').value.trim();
+    const success = document.getElementById('profile-success');
+
+    if (!fullName || !email || !phone) {
+      showToast('Please fill in all profile fields before saving.');
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      showToast('Please enter a valid email address.');
+      return;
+    }
+
+    const userProfile = {
+      fullName: fullName,
+      email: email,
+      phone: phone,
+      registeredAt: new Date().toISOString()
+    };
+
+    localStorage.setItem('userProfile', JSON.stringify(userProfile));
+    loadUserProfile();
+
+    if (success) {
+      success.style.display = 'block';
+      setTimeout(() => {
+        success.style.display = 'none';
+      }, 3500);
+    }
+  }
+
+  // ===== TOAST =====
+  function showToast(msg) {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast-msg';
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.4s'; setTimeout(() => el.remove(), 400); }, 2800);
+  }
+
+  // ===== SHOW DETAILS =====
+  function showDetails(id) {
+    const dest = destinations.find(d => d.id === id);
+    if (!dest) return;
+    document.getElementById('details-title').innerHTML = `<i class="fa-solid fa-map-marker-alt me-2"></i>${dest.name}`;
+    document.getElementById('details-body').innerHTML = `
+      <div class="row">
+        <div class="col-md-6">
+          <img src="${dest.img}" class="img-fluid rounded" alt="${dest.name}" style="width:100%;height:250px;object-fit:cover;"/>
+        </div>
+        <div class="col-md-6">
+          <h6 style="color:var(--gold);"><i class="fa-solid fa-location-dot me-1"></i>${dest.location}</h6>
+          <p style="color:var(--text);margin:10px 0;">${dest.desc}</p>
+          <div style="margin:10px 0;">
+            <span style="color:var(--gold);font-weight:600;"><i class="fa-solid fa-star"></i> ${dest.rating}</span>
+            <span style="color:var(--text-muted);margin-left:10px;">(${dest.reviews} reviews)</span>
+          </div>
+          <div style="margin:10px 0;">
+            <strong style="color:var(--text);">Highlights:</strong>
+            <ul style="color:var(--text-muted);padding-left:20px;">
+              ${dest.highlights.map(h => `<li>${h}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </div>
+    `;
+    const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
+    modal.show();
+  }
+
+  // ===== INIT =====
+  loadUserProfile();
+  const profileModalEl = document.getElementById('profileModal');
+  if (profileModalEl) {
+    profileModalEl.addEventListener('show.bs.modal', loadUserProfile);
+  }
+  renderCards(destinations);
+</script>
+</body>
+</html>
